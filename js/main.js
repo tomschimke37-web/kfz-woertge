@@ -190,3 +190,12 @@
     o.observe(sc);
   }
 }
+
+/* Route: auf iPhone/iPad Apple Karten, sonst Google Maps (öffnet die App, wenn installiert) */
+{
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) {
+    const apple = 'https://maps.apple.com/?daddr=' + encodeURIComponent('Engelbert-Wörz-Straße 5, 64354 Reinheim') + '&q=' + encodeURIComponent('KFZ-Meisterwerkstatt Max Wörtge') + '&dirflg=d';
+    document.querySelectorAll('a[data-route]').forEach(a => { a.href = apple; });
+  }
+}
