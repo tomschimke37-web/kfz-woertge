@@ -151,8 +151,8 @@
   }));
 
   /* Live-Status: geöffnet / geschlossen (Zeit in Deutschland) */
-  const status = $('#status');
-  if (status) {
+  const statusEls = $$('.js-status');
+  if (statusEls.length) {
     const update = () => {
       const parts = Object.fromEntries(new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric', hour12: false })
         .formatToParts(new Date()).map(p => [p.type, p.value]));
@@ -162,8 +162,14 @@
       const ferien = dateNum >= 20261224 && dateNum <= 20270103;
       const workday = ['Mo', 'Di', 'Mi', 'Do', 'Fr'].includes(day);
       const open = !ferien && workday && mins >= 480 && mins < 1020;
-      status.className = 'status ' + (open ? 'open' : 'closed');
-      status.textContent = ferien ? 'Betriebsferien bis 03.01.' : open ? 'Jetzt geöffnet · bis 17 Uhr' : 'Gerade geschlossen';
+      const days = ['So','Mo','Di','Mi','Do','Fr','Sa'], idx = days.indexOf(day);
+      let next = '';
+      if (!open && !ferien) {
+        if (workday && mins < 480) next = 'öffnet heute um 8 Uhr';
+        else { const nd = idx >= 5 || idx === 0 ? 'Mo' : (idx === 4 ? 'Fr' : days[idx + 1]); next = (idx >= 1 && idx <= 4 ? 'öffnet morgen' : 'öffnet ' + nd) + ' um 8 Uhr'; }
+      }
+      const txt = ferien ? 'Betriebsferien · ab 04.01. wieder da' : open ? 'Jetzt geöffnet · bis 17 Uhr' : 'Geschlossen · ' + next;
+      statusEls.forEach(el => { el.classList.remove('open','closed'); el.classList.add(open ? 'open' : 'closed'); el.textContent = txt; });
     };
     update(); setInterval(update, 60000);
   }
